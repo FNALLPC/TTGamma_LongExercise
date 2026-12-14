@@ -1,0 +1,46 @@
+title: "CMSDAS 2027 TTGamma Long Exercise"
+carpentry: cp
+kind: lesson
+life_cycle: alpha
+repository: FNALLPC/TTGamma_LongExercise
+student_branch: students2026
+lesson_branch: gh-pages
+coffea_image: "coffeateam/coffea-dask-almalinux9:2025.9.0-py3.10"
+event_url: "https://indico.cern.ch/e/cmsdas2027"
+start_time: 0
+
+collections:
+  episodes:
+    output: true
+    permalink: /:path/index.html
+  extras:
+    output: true
+    permalink: /:path/index.html
+
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: page
+      root: .
+  - scope:
+      path: ""
+      type: episodes
+    values:
+      layout: episode
+      root: ..
+  - scope:
+      path: ""
+      type: extras
+    values:
+      layout: page
+      root: ..
+
+markdown: kramdown
+highlighter: rouge
+exclude:
+  - README.md
+  - Gemfile
+  - Gemfile.lock
+  - vendor/
+  - bin/

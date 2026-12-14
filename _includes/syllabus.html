@@ -1,0 +1,32 @@
+{% include base_path.html %}
+<section class="syllabus" aria-labelledby="schedule">
+  <h2 id="schedule">Schedule</h2>
+  <p>Times are estimates for each episode. Groups work in parallel after the introduction.</p>
+  <table class="table table-striped">
+    <thead>
+      <tr><th scope="col">Time</th><th scope="col">Episode</th><th scope="col">Question</th></tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>Before class</td>
+        <td><a href="{{ relative_root_path }}{% link setup.md %}">Setup</a></td>
+        <td>Can you open the test sample from Jupyter on the LPC?</td>
+      </tr>
+      {% assign current = site.start_time %}
+      {% for episode in site.episodes %}
+      <tr>
+        <td>{{ episode.teaching | plus: episode.exercises }} min</td>
+        <td>{{ forloop.index }}. <a href="{{ relative_root_path }}{{ episode.url }}">{{ episode.title | escape }}</a></td>
+        <td>{{ episode.questions | first | markdownify }}</td>
+      </tr>
+      {% assign current = current | plus: episode.teaching | plus: episode.exercises %}
+      {% endfor %}
+    </tbody>
+    <tfoot>
+      <tr>
+        <th scope="row">In sequence</th>
+        <td colspan="2">About {{ current | divided_by: 60 }} h {{ current | modulo: 60 }} min</td>
+      </tr>
+    </tfoot>
+  </table>
+</section>

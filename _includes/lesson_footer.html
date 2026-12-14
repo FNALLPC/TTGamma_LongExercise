@@ -1,0 +1,16 @@
+<footer>
+  <div class="row">
+    <div class="col-sm-6 license">
+      <a href="{{ site.event_url }}">CMS Data Analysis School at the LPC</a>
+      {% if site.life_cycle == "alpha" %} · Draft lesson{% endif %}<br>
+      Adapted from <a href="https://github.com/FNALLPC/MuonDAS/tree/gh-pages">MuonDAS</a>
+      using <a href="https://github.com/carpentries/styles/releases/tag/v9.5.3">The Carpentries style</a>
+    </div>
+    <div class="col-sm-6 help-links">
+      <a href="{{ relative_root_path }}{% link LICENSE.md %}">Template licenses</a> ·
+      <a href="https://github.com/{{ site.repository }}/tree/{{ site.lesson_branch }}">Lesson source</a> ·
+      <a href="https://github.com/{{ site.repository }}/edit/{{ site.lesson_branch }}/{{ page.path }}">Edit this page</a> ·
+      <a href="https://github.com/{{ site.repository }}/issues">Report an issue</a>
+    </div>
+  </div>
+</footer>
