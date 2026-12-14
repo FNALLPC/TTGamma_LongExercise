@@ -505,7 +505,7 @@ class TTGammaProcessor(processor.ProcessorABC):
         ## Define M3, mass of 3-jet pair with highest pT
         # Find all possible combinations of 3 tight jets in the events
         # Hint: using the ak.combinations(array,n) method chooses n unique items from array.
-        # More hints are in the twiki
+        # See "Define event variables" at https://fnallpc.github.io/TTGamma_LongExercise/03-reconstruction/index.html
         triJet = ... # FIXME 2a
         # Sum together jets from the triJet object and find its pt and mass
         triJetPt =   ...  # solution to FIXME 2a
