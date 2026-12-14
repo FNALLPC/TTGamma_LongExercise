@@ -8,7 +8,7 @@ In this portion, you will add the histograms that are needed for the rest of the
 
 ## Creating histograms
 
-The first step is to book the histograms in the accumulator inside the processor initializer. Examples of how this can be done can be found in the [TTGammaSelection](https://github.com/FNALLPC/TTGamma_LongExercise/blob/main2026/TTGammaCoffeaExercises.ipynb) exercise you did earlier, and in the [coffea documentation](https://coffeateam.github.io/coffea/notebooks/histograms.html).
+The first step is to book the histograms in the accumulator inside the processor initializer. Examples of how this can be done can be found in the [TTGammaSelection](https://github.com/FNALLPC/TTGamma_LongExercise/blob/students2026/TTGammaCoffeaExercises.ipynb) exercise you did earlier, and in the [coffea documentation](https://coffeateam.github.io/coffea/notebooks/histograms.html).
 
 The histograms we will be using in the analysis are:
 
@@ -45,7 +45,7 @@ There are many sources of systematic uncertainty that effect the analysis, but t
 - Weight based systematics that change the weights used in filling a histogram
 - Systematics which change the 4-momentum of the physics objects, and affect which events pass the selections.
 
-More information about the sources of systematic uncertainty to be applied, including the definitions and recommendations of how to apply them within the Top Physics Analysis Group can be found in the TopSystematics twiki.
+The [table in Fitting Procedure](../07-fit/index.html#systematic-uncertainties) lists the sources of systematic uncertainty for this exercise.
 
 ### Jet energy systematics
 
@@ -59,7 +59,7 @@ For the jet systematics, the processor needs to be run separately for each varia
 
 For weight based systematic uncertainties, the selection of the objects and events remains the same, but the weight for which each event is counted is changed. This is useful for uncertainties in scale factors applied to events (where the nominal scale factor is replaced by its +/- 1 sigma variation) as well as uncertainties in MC generator variables, which can be applied as varying weights to the event.
 
-Within coffea, special classes exist for applying scale factors from a [lookup table](https://coffeateam.github.io/coffea/notebooks/applying_corrections.html#Opening-a-root-file-and-using-it-as-a-lookup-table) and keeping track of the nominal and up/down weights. Examples of both of these were shown in the [TTGammaSelection](https://github.com/FNALLPC/TTGamma_LongExercise/blob/main2026/TTGammaCoffeaExercises.ipynb) exercise.
+Within coffea, special classes exist for applying scale factors from a [lookup table](https://coffeateam.github.io/coffea/notebooks/applying_corrections.html#Opening-a-root-file-and-using-it-as-a-lookup-table) and keeping track of the nominal and up/down weights. Examples of both of these were shown in the [TTGammaSelection](https://github.com/FNALLPC/TTGamma_LongExercise/blob/students2026/TTGammaCoffeaExercises.ipynb) exercise.
 
 You will need to find and apply the scale factors and uncertainties for the pileup, electron efficiency, and muon efficiency scale factors. To start, uncomment the event weights section of the processor.
 
@@ -76,6 +76,6 @@ Finally, when all systematic uncertainties have been implemented, uncomment the 
 
 ## Comparing the results
 
-While developing your processor you can use the [TTGammaProcessorDevelopment](https://github.com/FNALLPC/TTGamma_LongExercise/blob/main2026/TTGammaProcessorDevelopment.ipynb) notebook to try out your changes on some test files.
+While developing your processor you can use the [TTGammaProcessorDevelopment](https://github.com/FNALLPC/TTGamma_LongExercise/blob/students2026/TTGammaProcessorDevelopment.ipynb) notebook to try out your changes on some test files.
 
 An example of the expected output is saved in output_Expected.coffea. This is the output obtained when running on the test files, and can be used to compare to the results you obtain while developing the framework.

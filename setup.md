@@ -2,7 +2,7 @@
 title: "Setting up the code"
 ---
 
-The code base for this analysis is available on github: <https://github.com/FNALLPC/TTGamma_LongExercise/tree/main2026>.
+The code base for this analysis is available on github: <https://github.com/FNALLPC/TTGamma_LongExercise/tree/students2026>.
 
 1\. Go to github and fork the <https://github.com/FNALLPC/TTGamma_LongExercise> repository under your account
 
@@ -91,9 +91,11 @@ On Github:
 
 ## Data and simulation used for the analysis
 
-The data and simulation used in the analysis are skimmed [NanoAOD ntuples](https://twiki.cern.ch/twiki/bin/view/CMSPublic/WorkBookNanoAOD). These are centrally produced NanoAOD samples, with triggers and event filters applied, and a reduced number of branches saved.
+The data and simulation used in the analysis are skimmed [NanoAOD ntuples](#nanoaod-example). These are centrally produced NanoAOD samples, with triggers and event filters applied, and a reduced number of branches saved.
 
 The samples you are using can be found on eos: `/store/user/cmsdas/2024/long_exercises/TTGamma/Skims`
+
+<a id="nanoaod-example"></a>
 
 Open one of the files interactively to look at the information stored in NanoAOD:
 

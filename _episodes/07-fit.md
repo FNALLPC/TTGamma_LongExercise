@@ -96,11 +96,13 @@ pileup shape      1.          1.          1.          1.          1.          1.
 
 Because the pileup modeling affects all the processes we add a 1. for each column, otherwise - switches off a systematic for the given process. Systematic uncertainties can be scaled up or down by modifying the value, e.g. to 2 in order to double the systematic uncertainty. Careful: the name of the nuisances has to match the histogram names in the root file. The example above expects histograms with `_pileupUp` and `_pileupDown` for every process. Make sure you find the right histograms in the root files!
 
+<a id="systematic-uncertainties"></a>
+
 Numerous sources of systematic uncertainty need to be considered for the analysis, each of which needing a nuisance parameter definition in each datacard:
 
 | Systematic | Explanation |
 | --- | --- |
-| Luminosity | The total luminosity of the 2016 dataset used here is measured with 1.2% uncertainty (LumiRecommendationsRun2#2016) |
+| Luminosity | The total luminosity of the 2016 dataset used here is measured with 1.2% uncertainty |
 | Electron Efficiency | Variations on the electron trigger, identification, and reconstruction efficiency scale factors |
 | Muon Efficiency | Variations on the electron trigger, identification, and reconstruction efficiency scale factors |
 | Pileup | Variation of the pileup reweighting based on a 1 sigma variation in the total inelastic cross section |
@@ -113,7 +115,7 @@ Numerous sources of systematic uncertainty need to be considered for the analysi
 | FSR | Weights to estimate the effect of increasing/decreasing the scale of the final state radiation |
 | PDF | Uncertainty in the parameters of the parton distribution function |
 
-More details on each of these systematics can be found in the TopSystematics twiki.
+See [Systematics](../04-histograms/index.html#systematics) for the jet and weight variations.
 
 ## Photon Purity Region
 

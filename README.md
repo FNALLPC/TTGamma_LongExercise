@@ -30,10 +30,15 @@ LPC environments described on the setup and fitting pages.
 
 ## Maintain the lesson
 
-The pages reproduce the supplied LPC TTgamma TWiki, including the original
-facilitators, links, commands and dated signatures. The text uses both
-`main2026` and `students2026`. Some instructions may be out of date.
-Check them against the teaching branch and the LPC environment before class.
+The lesson follows the supplied LPC TTgamma TWiki, including the original
+facilitators, commands and dated signatures. Students use `students2026`.
+The [facilitator branch](https://github.com/FNALLPC/TTGamma_LongExercise/tree/facilitators2026)
+contains the completed `ttgamma/processor.py` for instructor reference.
+Check the instructions against the teaching branch and the LPC environment before class.
+
+The original NanoAOD workbook, TopSystematics and LumiRecommendationsRun2
+references were background reading. The lesson uses its own sample example,
+systematics table and 2016 luminosity uncertainty.
 
 - Edit the introduction in `index.md`, the reading list in `reference.md`
   and the setup and data sections in `setup.md`.
