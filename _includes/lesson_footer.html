@@ -1,7 +1,24 @@
+{% if page.path == "index.md" %}
+  {% assign following = site.pages | where: "path", "reference.md" | first %}
+{% endif %}
+{% if page.path == "reference.md" %}
+  {% assign following = site.pages | where: "path", "setup.md" | first %}
+{% endif %}
+{% if page.path == "setup.md" %}
+  {% assign following = site.episodes | first %}
+{% endif %}
+{% if following %}
+<nav class="lesson-next" aria-label="Continue the exercise">
+  <a rel="next" href="{{ relative_root_path }}{{ following.url }}">{{ following.title | escape }}
+    <span class="glyphicon glyphicon-menu-right" aria-hidden="true"></span>
+  </a>
+</nav>
+{% endif %}
+
 <footer>
   <div class="row">
     <div class="col-sm-6 license">
-      <a href="{{ site.event_url }}">CMS Data Analysis School at the LPC</a>
+      CMS Data Analysis School at the LPC
       {% if site.life_cycle == "alpha" %} · Draft lesson{% endif %}<br>
       Adapted from <a href="https://github.com/FNALLPC/MuonDAS/tree/gh-pages">MuonDAS</a>
       using <a href="https://github.com/carpentries/styles/releases/tag/v9.5.3">The Carpentries style</a>

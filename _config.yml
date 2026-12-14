@@ -1,13 +1,10 @@
-title: "CMSDAS 2027 TTGamma Long Exercise"
+title: "CMS Data Analysis School at LPC TTgamma long exercise"
 carpentry: cp
 kind: lesson
 life_cycle: alpha
 repository: FNALLPC/TTGamma_LongExercise
 student_branch: students2026
 lesson_branch: gh-pages
-coffea_image: "coffeateam/coffea-dask-almalinux9:2025.9.0-py3.10"
-event_url: "https://indico.cern.ch/e/cmsdas2027"
-start_time: 0
 
 collections:
   episodes:
@@ -37,6 +34,9 @@ defaults:
       root: ..
 
 markdown: kramdown
+kramdown:
+  smart_quotes: ["apos", "apos", "quot", "quot"]
+  hard_wrap: false
 highlighter: rouge
 exclude:
   - README.md

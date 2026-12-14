@@ -1,25 +1,22 @@
-{% comment %}
-As a maintainer, you don't need to edit this file.
-If you notice that something doesn't work, please
-open an issue: https://github.com/carpentries/styles/issues/new
-{% endcomment %}
+{% assign intro = site.pages | where: "path", "index.md" | first %}
+{% assign resources = site.pages | where: "path", "reference.md" | first %}
+{% assign setup = site.pages | where: "path", "setup.md" | first %}
 
-{% include manual_episode_order.html %}
+{{ intro.content }}
 
-{% for lesson_episode in lesson_episodes %}
+<h2 id="resources">{{ resources.title | escape }}</h2>
 
-{% if site.episode_order %}
-  {% assign e = site.episodes | where: "slug", lesson_episode | first %}
-{% else %}
-  {% assign e = lesson_episode %}
-{% endif %}
+{{ resources.content }}
 
-<h1 id="{{ e.title | slugify }}" class="maintitle">{{ e.title }}</h1>
+<h2 id="setup">{{ setup.title | escape }}</h2>
 
-{% include episode_overview.html teaching_time=e.teaching exercise_time=e.exercises episode_questions=e.questions episode_objectives=e.objectives %}
+{{ setup.content }}
 
-{{ e.content }}
-
-{% include episode_keypoints.html episode_keypoints=e.keypoints %}
+{% for episode in site.episodes %}
 <hr />
+
+<h2 id="{{ episode.slug }}">{{ episode.title | escape }}</h2>
+
+{{ episode.content }}
+
 {% endfor %}

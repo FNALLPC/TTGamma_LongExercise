@@ -1,186 +1,109 @@
 ---
-title: "Setup"
+title: "Setting up the code"
 ---
 
-You need a Fermilab account with LPC access, the CMS credentials from the
-pre-exercises, and a browser on your laptop. The examples use Python, Awkward
-Array and Coffea on EL9. Use a separate shell for Combine in the fitting episode.
+The code base for this analysis is available on github: <https://github.com/FNALLPC/TTGamma_LongExercise/tree/main2026>.
 
-## Fork the analysis repository
+1\. Go to github and fork the <https://github.com/FNALLPC/TTGamma_LongExercise> repository under your account
 
-On GitHub, [fork the TTGamma repository](https://github.com/{{ site.repository }}/fork)
-into your account. Include the `{{ site.student_branch }}` branch. If it
-isn't the default, clear the option to copy only the default branch.
-Use your own GitHub username for `GITHUB_USER` below. Your Fermilab
-login may be different.
-
-## Connect from your laptop
-
-Follow the [LPC connection guide](https://www.uscms.org/uscms_at_work/computing/getstarted/uaf.shtml)
-if you need to configure Kerberos or remote access. Replace `USERNAME` with
-your Fermilab username. Choose an unused port and use it throughout.
+2\. Connect to the LPC with a port forward to access the jupyter lab server. Replace xxx with your favorite 3 digit number:
 
 ~~~bash
 kinit USERNAME@FNAL.GOV
-ssh -L 8888:127.0.0.1:8888 USERNAME@cmslpc-el9.fnal.gov
+ssh USERNAME@cmslpc-el9.fnal.gov -L 8xxx:localhost:8xxx
 ~~~
 
-## Prepare a working copy on the LPC
-
-Check your login shell with `echo $0`. Start from a fresh session,
-without loading a CMSSW release or LCG view. In **Bash**, use the first
-block below. In **tcsh**, use the second block instead. The bind path
-makes the work area available to the container.
+3\. Create a working directory (using your nobackup area is probably best for this exercise) and clone your forked repository:
 
 ~~~bash
-export APPTAINER_BINDPATH=/uscms_data
-~~~
-
-~~~tcsh
-setenv APPTAINER_BINDPATH /uscms_data
-~~~
-
-The following commands work in either shell. Check your proxy before
-reading [LPC EOS](https://www.uscms.org/uscms_at_work/computing/LPC/usingEOSAtLPC.shtml).
-If it is still valid, you can skip `voms-proxy-init`.
-
-~~~bash
-voms-proxy-init -voms cms
-voms-proxy-info -timeleft
-mkdir -p ~/nobackup/cmsdas/LongExercise
-cd ~/nobackup/cmsdas/LongExercise
-git clone --branch {{ site.student_branch }} https://github.com/GITHUB_USER/TTGamma_LongExercise.git
+cd nobackup
+git clone https://github.com/USERNAME/TTGamma_LongExercise.git
 cd TTGamma_LongExercise
-git remote add upstream https://github.com/{{ site.repository }}.git
-git branch --show-current
-git remote -v
+git checkout students2026
 ~~~
 
-Clone once. On later logins, return to
-`~/nobackup/cmsdas/LongExercise/TTGamma_LongExercise`.
-All relative paths in this lesson start there unless a step changes directory.
-
-> ## Which samples should I use?
->
-> These instructions follow the [`{{ site.student_branch }}` checkout][student].
-> The dates in the test paths refer to school directories. The data come from
-> the 2016 run. Use the URLs in the notebooks and [skim list][fileset] unless
-> your facilitators have confirmed a replacement. Changing the year alone
-> can point to a missing file.
-{: .callout}
-
-## Start the Coffea environment
-
-Run the [lpcjobqueue bootstrap](https://github.com/CoffeaTeam/lpcjobqueue#installation)
-once **inside the checkout**. It creates `shell` and local configuration
-files. Inspect the downloaded script before running it.
+4\. Set up the lpcjobqueue environment needed for the analysis, which is based on the "coffea-dask" singularity image. You can follow <https://github.com/CoffeaTeam/lpcjobqueue#installation> (also copied below)
 
 ~~~bash
-curl -fsSLO https://raw.githubusercontent.com/CoffeaTeam/lpcjobqueue/main/bootstrap.sh
-less bootstrap.sh
+curl -OL https://raw.githubusercontent.com/CoffeaTeam/lpcjobqueue/main/bootstrap.sh
 bash bootstrap.sh
+rm bootstrap.sh
 ~~~
 
-On each login, check your proxy on the host, return to the checkout
-and start the same Coffea image. The launcher mounts the checkout at
-`/srv` and starts Bash for either login shell.
+This creates the shell executable in your working area, which starts a singularity shell with all the needed software pre-installed.
+
+5\. To access the environment, run:
 
 ~~~bash
-./shell {{ site.coffea_image }}
+./shell coffeateam/coffea-dask-almalinux9:2025.9.0-py3.10
 ~~~
 
-Check the environment before starting a notebook. The analysis imports
-the local `ttgamma` directory directly.
+6\. Within the singularity shell, open a jupyter lab using the same xxx number as before:
 
 ~~~bash
-python -c 'import awkward, coffea, hist, lpcjobqueue, mplhep, uproot, XRootD; from coffea.processor import Runner; print(coffea.__version__)'
-jupyter --version
+jupyter lab --no-browser --port 8xxx
 ~~~
 
-## Make the starter file importable
+There should be a link like `http://localhost:8xxx/?token=...` displayed in the output that you should paste that into your browser. This completes the setup, most of which only needs to be run once. If you log out or get disconnected, you can return to this state by doing step 2, changing to your working area, and then doing steps 5, and 6.
 
-The student checkout deliberately leaves tasks in [`ttgamma/processor.py`][processor].
-Even the first notebook imports that file through `ttgamma/__init__.py`.
-If you see a `SyntaxError`, look for two unfinished assignments in
-`categorizeGenPhoton` and an empty jet index inside `process_shift`.
-For a fresh checkout, put a literal Python ellipsis (`...`) into each
-empty expression. Keep the surrounding indentation and the `FIXME` comments.
+You can edit the python source code files for the exercise either within juypter or from a separate LPC ssh terminal. To run the code you'll need to be inside the singularity shell (run ./shell from another LPC ssh terminal) or inside the jupyter lab ("New-&gt;Terminal" from the lab "Launcher" tab).
 
-~~~python
-# In categorizeGenPhoton
-isMisIDele = ...  # FIXME 2b
-isHadFake = ...   # FIXME 2b
+`APPTAINER_BINDPATH=/uscms_data/,`
 
-# In process_shift, replace the entire empty jets[ ] expression
-tightJet = jets[...]  # FIXME 1a
-~~~
+## Making a PR
 
-These temporary edits only allow imports. Complete the actual definitions
-in episodes 2 and 3 before running the processor. Leave any completed work intact.
+**Set up a Github Personal Access Token if you have not already**: <https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens>
+
+Open a different terminal, ssh to the LPC and inside your repository, but **don't** enter the shell. Follow these commands:
+
+**First time only**:
 
 ~~~bash
-python -m py_compile ttgamma/processor.py
-python -c 'from ttgamma.utils.crossSections import lumis; print(lumis[2016])'
-jupyter lab --no-browser --ip=127.0.0.1 --port=8888 --ServerApp.port_retries=0
+git switch -c students2026
 ~~~
 
-The second command should print `35860.0`. Open the `127.0.0.1` URL that
-Jupyter prints in your laptop browser. Keep the terminal open and keep
-the token private. If the port is busy, reconnect with another port in both
-the tunnel and Jupyter commands.
-
-## Test the first file
-
-Open [`TTGammaCoffeaExercises.ipynb`][intro] in Jupyter. Run this check
-in a new cell. It reads the tree metadata before you process any events.
-
-~~~python
-import uproot
-
-test_file = "root://cmseos.fnal.gov//store/user/cmsdas/2021/long_exercises/TTGamma/TestFiles/TTGamma_1l.root"
-with uproot.open(test_file) as sample:
-    print(sample["Events"].num_entries)
-    print(sample["hEvents"].values())
-~~~
-
-A positive entry count and a normalization histogram mean you can continue.
-If access fails, check the proxy on the host, the filename and the XRootD
-module in the kernel. Ask a facilitator about the sample location if a
-valid proxy still gives a missing file.
-
-## Reconnect and share changes
-
-After disconnecting, reopen the SSH tunnel, return to the checkout, renew
-your proxy if needed, and repeat `./shell` and `jupyter lab` with the same
-image and port. In JupyterLab, **File → New → Terminal** opens a terminal
-for Coffea commands. A second SSH session is useful for Git or Combine.
-
-Use a host shell outside the container for Git. The clone already created
-the local `{{ site.student_branch }}` branch. Check it before committing.
-Stage only the source files you changed. For example, the processor group
-can share its completed selections as follows.
+After that:
 
 ~~~bash
-git status --short --branch
-git diff -- ttgamma/processor.py
-git add ttgamma/processor.py
-git diff --cached
-git commit -m "Implement lepton and photon selections"
-git push -u origin {{ site.student_branch }}
+git add .
+git commit -m "commit message"
+git push origin students2026
 ~~~
 
-If GitHub denies write access to FNALLPC, check `git remote -v`. The
-`origin` URL should point to your fork. To correct an HTTPS remote, use
-`git remote set-url origin https://github.com/GITHUB_USER/TTGamma_LongExercise.git`.
-Use [GitHub authentication](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/managing-your-personal-access-tokens)
-for HTTPS or your existing SSH configuration.
+**Some students may see this error message:**
 
-On GitHub choose **Pull requests → New pull request → Compare across forks**.
-Set the base to `{{ site.repository }}` and the head to your fork, both on
-`{{ site.student_branch }}`. Review the diff for unintended outputs, then
-open the pull request for your group's changes. Coordinate with the
-other group before submitting overlapping edits to the processor.
+~~~text
+ERROR: Permission to FNALLPC/TTGamma_LongExercise.git denied to username.
+fatal: Could not read from remote repository.
+~~~
 
-[Start the Coffea exercise]({{ '/01-coffea/index.html' | relative_url }})
+In this case, do:
 
-{% include links.md %}
+~~~bash
+git remote set-url origin git@github.com:<USERNAME>/TTGamma_LongExercise.git
+~~~
+
+On Github:
+
+1. Pull Request &rarr; New Pull Request
+2. Select the "students2026" branch on **both** your repository and the FNALLPC repository
+3. Create Pull request
+
+## Data and simulation used for the analysis
+
+The data and simulation used in the analysis are skimmed [NanoAOD ntuples](https://twiki.cern.ch/twiki/bin/view/CMSPublic/WorkBookNanoAOD). These are centrally produced NanoAOD samples, with triggers and event filters applied, and a reduced number of branches saved.
+
+The samples you are using can be found on eos: `/store/user/cmsdas/2024/long_exercises/TTGamma/Skims`
+
+Open one of the files interactively to look at the information stored in NanoAOD:
+
+~~~text
+Singularity> python
+...
+>>> import uproot
+>>> f = uproot.open("root://cmseos.fnal.gov//store/user/cmsdas/2024/long_exercises/TTGamma/Skims/TTGamma_SingleLept_2016_skim.root")
+>>> f.keys()
+...
+>>> f["Events"].show()
+...
+~~~

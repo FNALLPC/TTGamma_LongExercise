@@ -6,9 +6,11 @@ body { font-size: 16px; line-height: 1.55; color: #263343; }
 a:link, a:visited { color: #16558c; }
 a:hover, a:focus { color: #123456; }
 h1, h2, h3 { color: #20375a; }
-h1.maintitle { margin: 0.7em 0; font-size: 2em; }
+h1.maintitle { margin: 0.7em 0; font-size: 2em; text-wrap: balance; }
+.lesson-next { margin: 1.8em 0; text-align: right; font-weight: 600; }
+.lesson-next .glyphicon { margin-left: 0.25em; vertical-align: text-top; font-size: 0.95em; }
 h3.maintitle { font-size: 1.15em; }
-article > h2, .syllabus h2 { font-size: 1.55em; margin: 1.5em 0 0.6em; }
+article > h2 { font-size: 1.55em; margin: 1.5em 0 0.6em; }
 article > h3 { font-size: 1.25em; margin: 1.25em 0 0.5em; }
 article > p, article > ul, article > ol { max-width: 88ch; }
 article blockquote { margin: 1.35em 0; }
@@ -21,23 +23,40 @@ article img { max-height: 29em; height: auto; image-rendering: auto; }
 article img + em { display: block; text-align: center; }
 article table { font-size: 0.96em; }
 td p:last-child, td ul:last-child { margin-bottom: 0; }
-.syllabus tbody td:first-child { width: 14%; }
-.syllabus tbody td:nth-child(2) { width: 34%; }
+.syllabus {
+  background: #f4f8fc;
+  border: 1px solid #d1dce8;
+  border-radius: 4px;
+  display: flex;
+  align-items: baseline;
+  gap: 1em;
+  padding: 0.65em 1em;
+}
+.syllabus details { flex: 1; }
+.syllabus summary { display: list-item; font-weight: 600; cursor: pointer; color: #16558c; }
+.syllabus ul, .syllabus ol { margin: 0.7em 0; padding-left: 1.8em; }
+.syllabus li { margin-bottom: 0.25em; }
+.syllabus > a { flex-shrink: 0; }
+article { overflow-wrap: anywhere; }
+article > h4 { color: #20375a; font-size: 1.12em; margin: 1.3em 0 0.5em; }
+article pre { overflow-x: auto; white-space: pre; }
+article > div.highlighter-rouge { margin-bottom: 1em; }
+article > h2:first-child { margin-top: 0.9em; }
 code, td, .dropdown-menu > li > a { white-space: normal; overflow-wrap: anywhere; }
 pre code { white-space: pre; overflow-wrap: normal; }
 pre { font-size: 0.89em; }
 footer { border-top: 1px solid #ced7df; padding: 0.8em 0 2em; margin-top: 2em; font-size: 0.9em; }
 footer .license, footer .help-links { line-height: 1.6; }
 @media (min-width: 768px) {
-  .dropdown-menu { min-width: 22em; }
+  .dropdown-menu { width: 25em; }
   .help-links { text-align: right; }
 }
 @media (max-width: 767px) {
   body { font-size: 15px; }
   h1.maintitle { font-size: 1.7em; }
   .table > tbody > tr > td, .table > thead > tr > th { padding: 5px; }
-  .syllabus { font-size: 0.94em; }
-  .syllabus tbody td:first-child { width: 19%; }
+  .syllabus { font-size: 0.94em; flex-wrap: wrap; }
+  .syllabus details[open] { flex-basis: 100%; }
 }
 .navbar-logo svg { width: 2.25em; height: 2.25em; }
 .episode-nav .col-xs-1 { padding: 0; text-align: center; }

@@ -1,185 +1,145 @@
 ---
-title: "Build four Combine datacards"
-teaching: 20
-exercises: 55
-questions:
-  - "How do the control regions constrain the backgrounds in the signal region?"
-objectives:
-  - "Run a practice fit with the bundled ROOT histograms."
-  - "Match the processes, nuisance names and shared background rates in four cards."
-keypoints:
-  - "The M3 distribution tests top purity. The sideband and zero-tag samples constrain the backgrounds."
-  - "A shape nuisance needs matching Up and Down templates for every affected process."
+title: "Fitting Procedure"
 ---
 
-The statistics group can start here as soon as the repository is cloned.
-The four `*_dummy.root` files in `RootFiles/` let you test the model while
-the other groups develop the processor. Switch to the files exported in
-episode 6 for the final measurement.
-
-## Start Combine in a clean login
-
-Open another terminal on the LPC. Use a fresh Bash session outside the
-Coffea shell. If your login shell is tcsh, run `bash` first. The
-[Combine setup guide](https://cms-analysis.github.io/HiggsAnalysis-CombinedLimit/latest/)
-provides an interactive CVMFS environment with Combine and CombineHarvester.
-Repeat this setup when you reconnect.
+In this analysis, we will run a simultaneous fit to obtain corrections on the photon purity, the rate of misidentified electrons, and the signal strength of the signal process. The fit is being done using the HiggsCombine framework (combine), already used in the statistics short exercise. The combine documentation can be found [here](https://cms-analysis.github.io/HiggsAnalysis-CombinedLimit/part3/nonstandard/). To set up combine run the following steps in your **nobackup** area on LPC in a clean session (ideally just establish a new connection). Then run the following steps:
 
 ~~~bash
-cd ~/nobackup/cmsdas/LongExercise/TTGamma_LongExercise
-source /cvmfs/cms.cern.ch/cat/combine_env.sh
-command -v combine combineCards.py text2workspace.py combineTool.py
-root -l -n RootFiles/M3_Output_dummy.root
+source /cvmfs/cms.cern.ch/cmsset_default.sh
+cmssw-el7 -p --bind `readlink $HOME` --bind `readlink -f ${HOME}/nobackup/` --bind /uscms_data --bind /cvmfs -- /bin/bash -l
+
+cmsrel CMSSW_10_2_13
+cd CMSSW_10_2_13/src
+cmsenv
+git clone https://github.com/cms-analysis/HiggsAnalysis-CombinedLimit.git HiggsAnalysis/CombinedLimit
+cd HiggsAnalysis/CombinedLimit
+git fetch origin
+git checkout v8.1.0
+scramv1 b clean # always make a clean build
+scramv1 b
+
+cd $CMSSW_BASE/src
+wget https://raw.githubusercontent.com/cms-analysis/CombineHarvester/master/CombineTools/scripts/sparse-checkout-https.sh; source sparse-checkout-https.sh
+scram b -j 8
 ~~~
 
-At the ROOT prompt list the histograms, compare the signal and background
-shapes, and exit. You can also inspect these files with Uproot in Jupyter.
+Remember that you need to enable the CMS environment every time you reconnect to lpc by doing
 
-~~~cpp
-_file0->ls();
-_file0->Get<TH1>("ttgamma")->Draw("hist");
-_file0->Get<TH1>("NonPrompt")->Draw("hist same");
-.q
+~~~bash
+source /cvmfs/cms.cern.ch/cmsset_default.sh
+cmssw-el7 -p --bind `readlink $HOME` --bind `readlink -f ${HOME}/nobackup/` --bind /uscms_data --bind /cvmfs -- /bin/bash -l
+export SCRAM_ARCH=slc7_amd64_gcc700
+cd CMSSW_10_2_13/src
+cmsenv
 ~~~
 
-## Read the example card
+A helpful shortcut: you can copy/paste these lines into a script called setup.sh and run the following every time you start a new session:
 
-Change to `Fitting/` and stay there for all Combine commands.
-Open [`data_card.txt`][card]. The `shapes` path is relative to this
-directory. The following lines summarize the practice model.
+~~~bash
+source setup.sh
+~~~
+
+In order to allow simultaneous development of the coffea code and the fit we provide dummy inputs to start with, located in RootFiles. Ultimately, you need to convert the coffea histograms into ROOT histograms (most CMS fitting tools use ROOT). The conversion is done in save_to_root.py while in the singularity container. Take a minute to read through the code to understand how the different categories and processes are grouped together.
+
+The code creates four root files for different dedicated regions, each of which we will need to prepare a datacard for:
+
+- M3 distributions in the signal (ttgamma) enriched region (to make data_card_m3.txt)
+- Photon charged isolation distribution to constrain the nonprompt and fake photon rate (to make data_card_chIso.txt)
+- Invariant mass of photon and electron to obtain the electron-&gt;photon mis-identification rate (to make data_card_misidEle.txt)
+- Invariant mass of photon and muon to better constrain Wgamma and Zgamma backgrounds (to make data_card_Vgamma.txt)
+
+As a start, have a look into the different files in RootFiles, e.g. root -l RootFiles /M3_Output_dummy.root. What histograms do you see? Do the different processes / groups make sense to you? Also look at the shapes of the histograms, either by drawing them or by opening a TBrowser. Later on you will also create plots from the pre-fit histograms.
+
+For each of the regions we have to build a combine data card that looks roughly like this:
 
 ~~~text
-imax 1
-jmax *
-kmax *
-shapes * * ../RootFiles/M3_Output_dummy.root $PROCESS $PROCESS_$SYSTEMATIC
+imax 1  number of channels
+jmax *  number of backgrounds
+kmax *  number of nuisance parameters (sources of systematic uncertainty)
+
+shapes * * ../RootFiles/M3_Output_dummy.root  $PROCESS $PROCESS_$SYSTEMATIC
+
 ------------
-bin           bin1
-observation   -1
+bin             bin1
+observation     -1
 ------------
-bin           bin1     bin1   bin1       bin1  bin1  bin1
-process       ttgamma  MisID  NonPrompt  WG    ZG    other
-process       0        1      2          3     4     5
-rate          -1       -1     -1         -1    -1    -1
-------------
-dummy_sig lnN 1.2      -      -          -     -     -
-dummy_bkg lnN -        1.15   1.15       1.15  1.15  1.15
-dummy_all lnN 1.05     1.05   1.05       1.05  1.05  1.05
+bin                 bin1        bin1        bin1        bin1        bin1        bin1
+process             ttgamma     MisID       NonPrompt   WG          ZG          other
+process             0           1           2           3           4           5
+rate                -1          -1          -1          -1          -1          -1
+
+dummy_sig lnN       1.2         -           -           -           -           -
+dummy_bkg lnN       -           1.15        1.15        1.15        1.15        1.15
+dummy_all lnN       1.05        1.05        1.05        1.05        1.05        1.05
+dummy_shape shape   1           1           1           1           1           1
+
 * autoMCStats 0 1 1
+
+------------
 ~~~
 
-The signal has process number 0. Positive numbers identify backgrounds.
-The `-1` entries instruct Combine to take yields from the histograms.
-`lnN` describes a multiplicative normalization uncertainty.
-`autoMCStats` accounts for the finite simulated sample sizes.
+A similar data card can be found in Fitting/data_card.txt. The card contains a pointer to the root files with the histograms, a definition of the signal and background processes, as well as the nuisances and rate parameters.
+
+The fit can be run with the following command
 
 ~~~bash
-cd Fitting
-combine -M FitDiagnostics data_card.txt --expectSignal 1 -t -1 -n .practice
+combine -M FitDiagnostics data_card.txt --expectSignal 1 -t -1
 ~~~
 
-This uses an **Asimov** sample, the model's expected bin contents with
-signal strength `r = 1`. Locate the fitted value of `r` and its interval.
-Save the result for comparison with the simultaneous fit.
+which should return a value for the signal strength of the ttgamma process, which is the parameter of interest in this fit.
 
-## Give each channel its own card
-
-Copy the starter card and change each `shapes` path. Use the following
-mapping, preserving capitalization. Keep `_dummy` while practising and
-remove it in all four paths once the analysis files are ready.
-
-| Card in `Fitting/` | Practice input in `../RootFiles/` | What to look for |
-| --- | --- | --- |
-| `data_card_m3.txt` | `M3_Output_dummy.root` | A top mass peak among events with a b tag |
-| `data_card_chIso.txt` | `Isolation_Output_dummy.root` | An excess of nonprompt candidates at higher charged isolation |
-| `data_card_misidEle.txt` | `MisID_Output_electron_dummy.root` | A Z peak from electrons reconstructed as photons |
-| `data_card_Vgamma.txt` | `MisID_Output_muon_dummy.root` | The Wγ and Zγ shapes with no b tags |
-
-**Top purity.** A three-jet combination from a hadronic top tends to
-reconstruct its mass. Compare the M3 shapes for tt̄γ, inclusive tt̄ with
-a fake photon and Wγ. Which processes contain a real top quark?
-
-**Photon purity.** Charged isolation sums the transverse momenta of charged
-hadrons in a cone of ΔR < 0.3 around the photon. Hadronic photons and fakes
-tend to have nearby tracks. Prompt photons and misidentified electrons
-are often isolated. The high-isolation sideband helps determine the
-nonprompt rate.
-
-**Electron misidentification.** If one electron track in a Z → ee decay
-is missed, the pair can look like an electron and a photon. Inspect the
-zero-tag electron–photon mass distribution near the Z mass and in its
-sidebands. The peak constrains `MisID`.
-
-**Wγ and Zγ normalization.** Compare the lepton–photon masses in the two
-zero-tag samples. The muon channel lacks the large electron-to-photon
-Z peak and is useful for measuring the rates of the prompt backgrounds.
-
-> ## Challenge — why use four distributions?
->
-> Could a fit to photon isolation alone distinguish Wγ from tt̄γ?
-> Compare the photon origin in the two processes and predict what the
-> b-tag requirement will do to their relative yields.
->
-> > ## Interpretation
-> >
-> > Both can contain a prompt isolated photon. Top decays also supply
-> > b jets. The zero-tag selection enriches Wγ relative to tt̄γ, while
-> > M3 helps identify the top contribution in the tagged sample.
-> {: .solution}
-{: .challenge}
-
-## Replace the dummy uncertainties
-
-Remove the `dummy_*` nuisance rows in the four copies. Keep
-`* autoMCStats 0 1 1`. Read the ROOT keys before defining each shape.
-For example, `puWeight` in the `ttgamma` column requires
-`ttgamma_puWeightUp` and `ttgamma_puWeightDown`. A `1` uses the supplied
-variation and a dash omits it for that column.
+The `dummy_*` rows are placeholders for the systematic uncertainties. While we can specify simple systematic uncertainties as shown in the example, we obtained more precise estimates of the actual systematic uncertainties by producing alternative histograms which are contained in the root files. Instead of defining a fixed uncertainty of e.g. 20% like dummy_sig we can e.g. use the alternative histogram for the pileup systematic uncertainty.
 
 ~~~text
-lumi_2016 lnN    1.012  1.012  1.012  1.012  1.012  1.012
-puWeight  shape  1      1      1      1      1      1
+pileup shape      1.          1.          1.          1.          1.          1.
 ~~~
 
-| Nuisance | Source and scope |
+Because the pileup modeling affects all the processes we add a 1. for each column, otherwise - switches off a systematic for the given process. Systematic uncertainties can be scaled up or down by modifying the value, e.g. to 2 in order to double the systematic uncertainty. Careful: the name of the nuisances has to match the histogram names in the root file. The example above expects histograms with `_pileupUp` and `_pileupDown` for every process. Make sure you find the right histograms in the root files!
+
+Numerous sources of systematic uncertainty need to be considered for the analysis, each of which needing a nuisance parameter definition in each datacard:
+
+| Systematic | Explanation |
 | --- | --- |
-| `lumi_2016` | The exercise uses a 1.2% luminosity uncertainty for 2016. |
-| `eleEffWeight` | Electron identification and reconstruction factors in this processor |
-| `muEffWeight` | Muon identification, isolation and trigger factors |
-| `puWeight` | Pileup reweighting under a change in the inelastic cross section |
-| `JER` and `JES` | Jet resolution and energy scale, one shape row each |
-| `btagWeight` | Tagging corrections for heavy and light flavors. The supplied exporter has one combined pair. |
-| `ISR` and `FSR` | Initial- and final-state radiation scales, one row each |
-| `PDF` | Parton distribution function variations |
-| `Q2Scale` | Renormalization and factorization scale envelope for `ttgamma` in `m3` only |
+| Luminosity | The total luminosity of the 2016 dataset used here is measured with 1.2% uncertainty (LumiRecommendationsRun2#2016) |
+| Electron Efficiency | Variations on the electron trigger, identification, and reconstruction efficiency scale factors |
+| Muon Efficiency | Variations on the electron trigger, identification, and reconstruction efficiency scale factors |
+| Pileup | Variation of the pileup reweighting based on a 1 sigma variation in the total inelastic cross section |
+| JER | Uncertainty in the jet energy resolution smearing applied to jet momentum |
+| JES | Uncertainty in the jet energy scale corrections applied to jet momentum |
+| b-tagging (heavy) | Uncertainty in the b-tagging scale factors for heavy-flavor jets |
+| b-tagging (light) | Uncertainty in the b-tagging scale factors for light-flavor jets |
+| Q2 scale | Weights to estimate effect of renormalization and factorization scale choice in simulation |
+| ISR | Weights to estimate the effect of increasing/decreasing the scale of the initial state radiation |
+| FSR | Weights to estimate the effect of increasing/decreasing the scale of the final state radiation |
+| PDF | Uncertainty in the parameters of the parton distribution function |
 
-Use the same names for the same physical source in every channel. Add a
-row for each of the listed shapes with entries for the affected processes.
-For the signal-only scale envelope the M3 card gets the following line.
+More details on each of these systematics can be found in the TopSystematics twiki.
 
-~~~text
-Q2Scale shape 1 - - - - -
-~~~
+## Photon Purity Region
 
-## Share background normalizations
+Photons are divided into four categories:
 
-Allow the data to determine the normalization of four processes. Use
-the same parameter names and ranges in all four cards so a control
-sample informs the signal region. Start with a factor of one and no
-Gaussian constraint on these rates.
+1. Genuine(real prompt photon)
+2. misidentified electrons(electron misidentified as photon)
+3. hadronic(photons originating from hadronic activity)
+4. fake(photons not matching with simulation).
 
-~~~text
-nonprompt_norm rateParam * NonPrompt 1 [0,4]
-misIdEle_norm  rateParam * MisID     1 [0,4]
-WG_norm        rateParam * WG        1 [0,4]
-ZG_norm        rateParam * ZG        1 [0,4]
-~~~
+Genuine photons and misidentified electrons will tend not to be surrounded by hadronic activity (isolated), while non-prompt photons from the hadronic photon or hadronic fake categories will tend to be less isolated.
 
-> ## Checkpoint
->
-> Trace one parameter from the card to the histogram names. Check that
-> all six process columns align and that all four `shapes` lines select
-> the intended files. Keep the unedited `data_card.txt` for the practice fit.
-{: .checklist}
+Genuine and misidentified electrons are classified as prompt photons, while photons from hadronic activity and fake photons are considered (non-prompt) background. We use a variable that can discriminate between events with prompt photon and events with background photons in order to constrain the non-prompt and fake photon rate. In this analysis, we will be using the charge isolation (<em>ChIso</em>) variable. The <em>ChIso</em> variable is defined as the sum of the pT of all charged hadrons spatially separated from the photon candidate by &#x2206;R = 0.3. A fit to the photon isolation is used to measure this quantity, which can discriminate between the prompt photons expected from signal and the nonprompt photons from the tt background.
 
-{% include links.md %}
+We can use a similar data card as before, but exchanging the input root file to use the charged isolation histograms.
+
+Note: the ChIso variable can not separate the V+Gamma background from tt+gamma events. Can you think why this is the case?
+
+## MisID Electrons
+
+Due to detector effects, the track corresponding to an electron can be missed, causing the electron to be mis-identified as a photon. To estimate the contribution to our analysis from misidentified electrons, we look at the process Z-&gt;ee(e-&gt;gamma), where one of the electrons from the Z decay gets reconstructed as a photon. This results in a peak in the invariant mass distribution of (electron and gamma) in 0 btag control region. The other processes will have a flatter distribution. A fit of invariant (e+gamma) mass is used to extract the misidentified electrons scale factor and applied to MC simulation.
+
+We can use a similar data card as before, but exchanging the input root file to use the MisID electron histograms.
+
+## V+Gamma normalization
+
+A fit of invariant (muon+gamma) mass is used to better constrain the rate of the W+Gamma and Z+Gamma processes (together referred to as V+Gamma). Take a look at the distributions of this variable for each process. Can you think why this variable is a good choice to constrain the rate of these processes?
+
+We can use a similar data card as before, but exchanging the input root file to use the MisID muon histograms.

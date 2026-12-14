@@ -1,4 +1,4 @@
-# CMSDAS 2027 TTGamma Long Exercise
+# TTGamma Long Exercise
 
 This is the Carpentries lesson for the TTGamma cross-section measurement.
 The `gh-pages` branch contains the website. The [student
@@ -23,25 +23,24 @@ python3 bin/check_site.py _site /TTGamma_LongExercise
 ~~~
 
 The link checker uses the Python standard library. It checks the rendered
-schedule, episode navigation, internal links, anchors and local assets.
+contents list, episode navigation, internal links, anchors and local assets.
+It also compares the full exercise with the individual pages.
 The site build needs no CMS software. Running the exercises needs the
 LPC environments described on the setup and fitting pages.
 
 ## Maintain the lesson
 
-- Edit `index.md`, `setup.md`, `reference.md` and `_extras/guide.md` directly.
-- The numbered files in `_episodes/` define the order, timing estimates,
-  questions, objectives and key points. The home page, navigation,
-  reference and combined view read the same collection.
-- Set the student branch, container image and event URL in `_config.yml`.
-  Shared notebook and script links live in `_includes/links.md`.
-- Before changing editions, check the EOS paths, channel and histogram
-  names, and the reference output against the actual student branch.
-  The three PNGs in `fig/` are saved notebook outputs from
-  `TTGammaCoffeaExercises.ipynb` and `TTGammaProcessorDevelopment.ipynb`.
-- Use the instructor checklist before announcing a new edition.
-  The student workflow is based on `students2026` at `f8bc7d1` and the
-  supplied TTGamma TWiki text. No TWiki access is required for the lesson.
+The pages reproduce the supplied LPC TTgamma TWiki, including the original
+facilitators, links, commands and dated signatures. The text uses both
+`main2026` and `students2026`. Some instructions may be out of date.
+Check them against the teaching branch and the LPC environment before class.
+
+- Edit the introduction in `index.md`, the reading list in `reference.md`
+  and the setup and data sections in `setup.md`.
+- Edit the nine numbered Markdown files under `_episodes/` for the exercises.
+  Keep the filenames stable to preserve the episode URLs.
+- The contents list and the full exercise view use these same sources.
+  The branch in `_config.yml` controls the student code link in the navigation.
 
 ## Publish with GitHub Pages
 
@@ -55,6 +54,5 @@ Keep the analysis branch as the repository default.
 
 The layouts, includes and front-end assets adapt the Carpentries 9.5.3
 template from [MuonDAS at cac688b](https://github.com/FNALLPC/MuonDAS/tree/cac688bad083419ad97f32bc8017ef877406da94).
-See [the template licenses](LICENSE.md). The schedule, navigation and
-lesson content have been adapted for TTGamma. The instructor guide credits
-the original exercise authors and facilitators.
+See [the template licenses](LICENSE.md). The home page lists the
+original facilitators. The final episode retains both TWiki signatures.

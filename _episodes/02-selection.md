@@ -1,132 +1,66 @@
 ---
-title: "Select objects and events"
-teaching: 20
-exercises: 55
-questions:
-  - "Which events enter the signal and background samples?"
-objectives:
-  - "Implement the four object selections and separate overlapping objects."
-  - "Combine trigger, lepton, jet and photon masks with PackedSelection."
-keypoints:
-  - "An object mask has one value per particle. A PackedSelection mask has one value per event."
-  - "The tag count separates the signal selection from the lepton–photon control samples."
+title: "Running the ttgamma analysis"
 ---
 
-Open [`ttgamma/processor.py`][processor] in the Jupyter editor and
-[`TTGammaProcessorDevelopment.ipynb`][dev] beside it. Work on **FIXME 1a
-and 1b**. You can test expressions in the notebook while other functions
-remain incomplete. Save your changes to the Python file as you go.
+The analysis includes selection and histogramming step (as you learned in the previous introductory example) and the likelihood fitting step.
 
-## Inspect the test events
+## Selection and histograms
 
-Run the imports and `fileset` definition. Skip the full processor call for
-now and go to **Accessing Arrays Interactively**. Read a small slice from
-the first sample. The [NanoEventsFactory mapping](https://coffea-hep.readthedocs.io/en/v2025.9.0/api/coffea.nanoevents.NanoEventsFactory.html)
-tells Coffea to read the `Events` tree.
+The first step in the analysis though is to setup our analysis code, which will select our events and produce the necessary histograms. The analysis is implemented in coffea. As you saw previously, selection and histogramming are implemented in a processor function. A skeleton of the processor is provided for you, in [ttgamma/processor.py](https://github.com/FNALLPC/TTGamma_LongExercise/blob/main2026/ttgamma/processor.py).
 
-~~~python
-dataset = "TTGamma_SingleLept"
-fname = fileset[dataset][0]
-events = NanoEventsFactory.from_root(
-    {fname: "Events"}, schemaclass=NanoAODSchema,
-    entry_stop=1000, metadata={"dataset": dataset}, mode="eager",
-).events()
-print(events.HLT.fields)
-print(events.Jet.fields)
-~~~
+Take a few minutes to familiarize yourself with the code.
 
-Check that you see `IsoMu24`, `IsoTkMu24` and `Ele27_WPTight_Gsf` in
-`events.HLT`. The fileset already points to remote files. There is no
-separate copy step in this notebook.
+The processor can be run with the [TTGammaLongExercise.ipynb](https://github.com/FNALLPC/TTGamma_LongExercise/blob/main2026/TTGammaLongExercise.ipynb) notebook. This notebook is setup to run on a small number of files, and is useful for developing the processor. Note that this notebook also has a section to interactively open a file and look at the arrays. This can be very useful for debugging and understanding what is happening with the Coffea code.
 
-## FIXME 1a — build the object collections
+Try running the processor.
 
-Use parentheses around each comparison. Combine element-wise conditions
-with `&`, `|` and `~`. Keep the supplied loose lepton definitions. They
-exclude tight leptons so you can veto an *additional* lepton.
+Your task will be to add the required pieces to complete the analysis:
 
-| Collection | Kinematic cuts | Other requirements |
-| --- | --- | --- |
-| Tight muon | pT > 30 GeV, abs(η) < 2.4 | `tightId` and `pfRelIso04_all < 0.15` |
-| Tight electron | pT > 35 GeV, abs(η) < 2.1 | `cutBased >= 4` and the supplied gap, dxy and dz masks |
-| Tight photon | pT > 20 GeV, abs(η) < 1.4442 | `photonSelect` and medium `photonID` |
-| Loose photon | Same photon kinematics | `photonSelect` and `photonID_NoChIso` |
-| Selected jet | pT > 30 GeV, abs(η) < 2.4 | Medium `jetId` bit and all three jet cleaning masks |
-| Tagged jet | Subset of selected jets | `btagDeepB > 0.6321` for the 2016 DeepCSV working point |
+- Implementing the cuts to select only the objects and events we want to consider.
+- Defining the event variables we want to use in our analysis
+- Defining and filling histograms of variables
+- Implementing systematic uncertainties, and producing the histograms with up and down uncertainty variations.
 
-Trace the cleaning masks in `process_shift`. Photons must be separated
-from tight leptons by ΔR > 0.4. Jets must also be that far from tight
-leptons and tight photons. Use the corrected `jets` collection for the
-jet selection, then attach the `btagged` flag to `tightJet`.
+### Object and Event Selection
 
-> ## Challenge — remove one cut
->
-> Could you obtain the loose photon collection by inverting the full
-> medium ID? Find the bit pair for charged hadron isolation in
-> `vidNestedWPBitmap`. Predict whether a tight photon can be loose too.
->
-> > ## Check your reasoning
-> >
-> > The pair starting at bit 8 holds the charged isolation decision.
-> > `photonID_NoChIso` retains the other six decisions. A tight photon
-> > can also pass this selection. Inverting the whole ID would admit
-> > candidates that fail other cuts, including shower shape.
-> {: .solution}
-{: .challenge}
+Note: Places in the code where you need to make changes have a comment of: **# FIXME 1a** or **# FIXME 1b**
 
-## FIXME 1b — select one lepton
+The selection can be split into two pieces:
 
-Try a small [PackedSelection](https://coffea-hep.readthedocs.io/en/latest/api/coffea.analysis_tools.PackedSelection.html)
-before editing the processor. Each position represents the same event
-across all three masks.
+- Selecting the physics objects to be considered in the analysis (electrons, muons, jets, photons) which pass the kinematic and identification cuts
+- Selecting events based on the presence of good objects and event level cuts (passing triggers, correct number of leptons, jets, b-tags, and photons)
+
+#### Object selection
+
+Parts of the code that need to be implemented by you are identified by an **# FIXME 1a** comment. Comments describe the cuts that need to be implemented, and the specific locations where code needs to be filled in have been replaced by dummy data.
+
+**You will need to add selection cuts for muons, electrons, jets, and photons, as well as create the tight muons/electrons/jets/photons arrays based on these selection cuts to be used in the rest of the analysis.**
+
+#### Event selection
+
+Next, to implement the event selection, start by uncommenting the code in the Event Selection section
+
+The event selection makes use of the PackedSelection class ( [documentation](https://coffea-hep.readthedocs.io/en/latest/api/coffea.analysis_tools.PackedSelection.html)). This is a convenient way to combine masks of multiple selection cuts (picking and choosing which to apply). For each selection, the mask is added to the PackedSelection object:
 
 ~~~python
-import numpy as np
 from coffea.analysis_tools import PackedSelection
-
 selector = PackedSelection()
-selector.add("cut1", np.array([1, 0, 0, 1, 1, 0, 1, 1, 0], dtype=bool))
-selector.add("cut2", np.array([1, 1, 0, 0, 1, 0, 1, 1, 1], dtype=bool))
-selector.add("cut3", np.array([1, 1, 0, 1, 0, 0, 1, 1, 1], dtype=bool))
-print(np.flatnonzero(selector.all("cut1", "cut3")))
+
+#add cuts to selection
+cut1_selection = [True, False, False, True, True, False, True, True, False]
+selector.add('cut1', cut1_selection)
+cut2_selection = [True, True, False, False, True, False, True, True, True]
+selector.add('cut2', cut2_selection)
+cut3_selection = [True, True, False, True, False, False, True, True, True]
+selector.add('cut3', cut3_selection)
 ~~~
 
-You should find events 0, 3, 6 and 7. Predict which one disappears if
-you also require `cut2`.
+To combine the outputs of multiple cut masks, provide the list of the names of the cuts to be applied the all method of the PackedSelection object, for example:
 
-Add each named cut to `selection` using a boolean array of length
-`len(events)`. Follow the existing `oneMuon` example. Keep
-`passGenOverlapRemoval` in both channels. It removes events in inclusive
-simulated samples that would otherwise also be represented by the
-dedicated photon samples.
+~~~python
+selector.all('cut1', 'cut3')
+~~~
 
-| Channel | Trigger | Exactly one tight | Vetoes |
-| --- | --- | --- | --- |
-| `muSel` | `IsoMu24` or `IsoTkMu24` | Muon | Tight electrons and all additional loose leptons |
-| `eleSel` | `Ele27_WPTight_Gsf` | Electron | Tight muons and all additional loose leptons |
+This will create a mask for events passing cuts 1 & 3.
 
-Use the spellings in `muon_cat` and build the analogous `ele_cat`.
-Define `jetSel_3j0b` alongside `jetSel_4j1b`. Add `zeroPho` and
-`onePho` for zero and one tight photon, and `loosePho` for exactly
-one loose photon.
-
-> ## Challenge — classify three events
->
-> Each event passes the overlap, trigger and lepton requirements, with one
-> tight photon. Assign events with (jets, tags) of (4, 1), (4, 0) and
-> (3, 1) to `jetSel_4j1b`, `jetSel_3j0b` or neither.
->
-> > ## Check your assignments
-> >
-> > (4, 1) passes the signal jet selection. (4, 0) passes the control
-> > selection because it accepts **at least** three jets. (3, 1) fails
-> > both. Check the jet count with `ak.num` and the tag count with
-> > `ak.sum(tightJet.btagged, axis=-1)`.
-> {: .solution}
-{: .challenge}
-
-Before moving on, compare the number of events with one tight muon
-before and after the loose-lepton veto. The second count can only stay
-the same or decrease. Keep the counts as the beginning of your cutflow.
-
-{% include links.md %}
+**You will need to implement the parts of the event selection required. Follow the instructions in the comments to add the required cuts. Similar to the object selection, the lines where the code needs to be updated have "# FIXME 1b" in the comments after them, and the code replaced with some placeholder**

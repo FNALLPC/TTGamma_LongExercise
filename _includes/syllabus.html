@@ -1,32 +1,33 @@
 {% include base_path.html %}
-<section class="syllabus" aria-labelledby="schedule">
-  <h2 id="schedule">Schedule</h2>
-  <p>Times are estimates for each episode. Groups work in parallel after the introduction.</p>
-  <table class="table table-striped">
-    <thead>
-      <tr><th scope="col">Time</th><th scope="col">Episode</th><th scope="col">Question</th></tr>
-    </thead>
-    <tbody>
-      <tr>
-        <td>Before class</td>
-        <td><a href="{{ relative_root_path }}{% link setup.md %}">Setup</a></td>
-        <td>Can you open the test sample from Jupyter on the LPC?</td>
-      </tr>
-      {% assign current = site.start_time %}
+{% assign resources = site.pages | where: "path", "reference.md" | first %}
+{% assign setup = site.pages | where: "path", "setup.md" | first %}
+<nav class="syllabus" aria-label="Contents">
+  <details id="schedule">
+    <summary>Contents</summary>
+    <ul>
+      <li><a href="#general-remarks-on-the-exercise">General remarks on the exercise</a></li>
+      <li><a href="#introduction">Introduction</a></li>
+      {% if page.full_exercise %}
+      <li><a href="#resources">{{ resources.title | escape }}</a></li>
+      <li><a href="#setup">{{ setup.title | escape }}</a></li>
+      {% else %}
+      <li><a href="{{ relative_root_path }}{% link reference.md %}">{{ resources.title | escape }}</a></li>
+      <li><a href="{{ relative_root_path }}{% link setup.md %}">{{ setup.title | escape }}</a></li>
+      {% endif %}
+    </ul>
+    <ol>
       {% for episode in site.episodes %}
-      <tr>
-        <td>{{ episode.teaching | plus: episode.exercises }} min</td>
-        <td>{{ forloop.index }}. <a href="{{ relative_root_path }}{{ episode.url }}">{{ episode.title | escape }}</a></td>
-        <td>{{ episode.questions | first | markdownify }}</td>
-      </tr>
-      {% assign current = current | plus: episode.teaching | plus: episode.exercises %}
+      {% if page.full_exercise %}
+      <li><a href="#{{ episode.slug }}">{{ episode.title | escape }}</a></li>
+      {% else %}
+      <li><a href="{{ relative_root_path }}{{ episode.url }}">{{ episode.title | escape }}</a></li>
+      {% endif %}
       {% endfor %}
-    </tbody>
-    <tfoot>
-      <tr>
-        <th scope="row">In sequence</th>
-        <td colspan="2">About {{ current | divided_by: 60 }} h {{ current | modulo: 60 }} min</td>
-      </tr>
-    </tfoot>
-  </table>
-</section>
+    </ol>
+  </details>
+  {% if page.full_exercise %}
+  <a href="{{ relative_root_path }}{% link index.md %}">Episode view</a>
+  {% else %}
+  <a href="{{ relative_root_path }}{% link aio.md %}">Full exercise on one page</a>
+  {% endif %}
+</nav>
