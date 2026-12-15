@@ -2,7 +2,7 @@
 
 This is the Carpentries lesson for the TTGamma cross-section measurement.
 The `gh-pages` branch contains the website. The [student
-branch](https://github.com/FNALLPC/TTGamma_LongExercise/tree/students2026)
+branch](https://github.com/FNALLPC/TTGamma_LongExercise/tree/students2027)
 contains the analysis and notebooks. Keep the two checkouts separate.
 
 ## Preview and check
@@ -31,8 +31,8 @@ LPC environments described on the setup and fitting pages.
 ## Maintain the lesson
 
 The lesson follows the supplied LPC TTgamma TWiki, including the original
-facilitators, commands and dated signatures. Students use `students2026`.
-The [facilitator branch](https://github.com/FNALLPC/TTGamma_LongExercise/tree/facilitators2026)
+facilitators, commands and dated signatures. Students use `students2027`.
+The [facilitator branch](https://github.com/FNALLPC/TTGamma_LongExercise/tree/facilitators2027)
 contains the completed `ttgamma/processor.py` for instructor reference.
 Check the instructions against the teaching branch and the LPC environment before class.
 

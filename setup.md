@@ -2,7 +2,7 @@
 title: "Setting up the code"
 ---
 
-The code base for this analysis is available on github: <https://github.com/FNALLPC/TTGamma_LongExercise/tree/students2026>.
+The code base for this analysis is available on github: <https://github.com/FNALLPC/TTGamma_LongExercise/tree/students2027>.
 
 1\. Go to github and fork the <https://github.com/FNALLPC/TTGamma_LongExercise> repository under your account
 
@@ -19,7 +19,7 @@ ssh USERNAME@cmslpc-el9.fnal.gov -L 8xxx:localhost:8xxx
 cd nobackup
 git clone https://github.com/USERNAME/TTGamma_LongExercise.git
 cd TTGamma_LongExercise
-git checkout students2026
+git checkout students2027
 ~~~
 
 4\. Set up the lpcjobqueue environment needed for the analysis, which is based on the "coffea-dask" singularity image. You can follow <https://github.com/CoffeaTeam/lpcjobqueue#installation> (also copied below)
@@ -59,7 +59,7 @@ Open a different terminal, ssh to the LPC and inside your repository, but **don'
 **First time only**:
 
 ~~~bash
-git switch -c students2026
+git switch -c students2027
 ~~~
 
 After that:
@@ -67,7 +67,7 @@ After that:
 ~~~bash
 git add .
 git commit -m "commit message"
-git push origin students2026
+git push origin students2027
 ~~~
 
 **Some students may see this error message:**
@@ -86,7 +86,7 @@ git remote set-url origin git@github.com:<USERNAME>/TTGamma_LongExercise.git
 On Github:
 
 1. Pull Request &rarr; New Pull Request
-2. Select the "students2026" branch on **both** your repository and the FNALLPC repository
+2. Select the "students2027" branch on **both** your repository and the FNALLPC repository
 3. Create Pull request
 
 ## Data and simulation used for the analysis

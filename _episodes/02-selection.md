@@ -6,11 +6,11 @@ The analysis includes selection and histogramming step (as you learned in the pr
 
 ## Selection and histograms
 
-The first step in the analysis though is to setup our analysis code, which will select our events and produce the necessary histograms. The analysis is implemented in coffea. As you saw previously, selection and histogramming are implemented in a processor function. A skeleton of the processor is provided for you, in [ttgamma/processor.py](https://github.com/FNALLPC/TTGamma_LongExercise/blob/students2026/ttgamma/processor.py).
+The first step in the analysis though is to setup our analysis code, which will select our events and produce the necessary histograms. The analysis is implemented in coffea. As you saw previously, selection and histogramming are implemented in a processor function. A skeleton of the processor is provided for you, in [ttgamma/processor.py](https://github.com/FNALLPC/TTGamma_LongExercise/blob/students2027/ttgamma/processor.py).
 
 Take a few minutes to familiarize yourself with the code.
 
-The processor can be run with the [TTGammaProcessorDevelopment.ipynb](https://github.com/FNALLPC/TTGamma_LongExercise/blob/students2026/TTGammaProcessorDevelopment.ipynb) notebook. This notebook is setup to run on a small number of files, and is useful for developing the processor. Note that this notebook also has a section to interactively open a file and look at the arrays. This can be very useful for debugging and understanding what is happening with the Coffea code.
+The processor can be run with the [TTGammaProcessorDevelopment.ipynb](https://github.com/FNALLPC/TTGamma_LongExercise/blob/students2027/TTGammaProcessorDevelopment.ipynb) notebook. This notebook is setup to run on a small number of files, and is useful for developing the processor. Note that this notebook also has a section to interactively open a file and look at the arrays. This can be very useful for debugging and understanding what is happening with the Coffea code.
 
 Try running the processor.
 

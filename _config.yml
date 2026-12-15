@@ -3,7 +3,7 @@ carpentry: cp
 kind: lesson
 life_cycle: alpha
 repository: FNALLPC/TTGamma_LongExercise
-student_branch: students2026
+student_branch: students2027
 lesson_branch: gh-pages
 
 collections:
