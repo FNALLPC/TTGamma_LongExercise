@@ -32,7 +32,7 @@ LPC environments described on the setup and fitting pages.
 
 The lesson follows the supplied LPC TTgamma TWiki, including the original
 facilitators, commands and dated signatures. Students use `students2027`.
-The [facilitator branch](https://github.com/FNALLPC/TTGamma_LongExercise/tree/facilitators2027)
+The [facilitator branch](https://github.com/FNALLPC/TTGamma_LongExercise/tree/facilitators2026)
 contains the completed `ttgamma/processor.py` for instructor reference.
 Check the instructions against the teaching branch and the LPC environment before class.
 
