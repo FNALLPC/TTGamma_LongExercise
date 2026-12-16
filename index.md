@@ -28,7 +28,7 @@ The long exercise will be separated into a few separate parts
 
 ### Facilitators
 
-Kelci Mohrman (_U. of Florida_), Garvita Agarwal (_Notre Dame_), Ruchi Chudasama (_U. of Alabama_), Honor Hare (_U. of Rochester_), Lingqiang He (_Purdue_), Aniket Khanal (_Carnegie Mellon_), Eddie Mcgrady (_Notre Dame_)
+Santosh Bhandari (_Purdue University_), Andrew Wildridge (_Fermilab_), Richa Sharma (_Fermilab_), Juan Duarte (_Purdue University_), Elliott Kauffman (_Princeton University_), Andrew Melo, Wesley Terrill (_University at Buffalo_)
 
 ## Introduction
 
